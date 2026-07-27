@@ -16,22 +16,33 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Akun Admin Utama
-        \App\Models\User::create([
-            'name' => 'Admin Amikom',
+        \App\Models\User::firstOrCreate([
             'email' => 'admin@amikom.ac.id',
+        ], [
+            'name' => 'Admin Amikom',
             'password' => bcrypt('password'),
             'role' => 'admin',
         ]);
+
+        \App\Models\User::firstOrCreate([
+            'email' => 'organizer@amikom.ac.id',
+        ], [
+            'name' => 'Organizer Contoh',
+            'password' => bcrypt('password'),
+            'role' => 'organizer',
+        ]);
             
         // 2. Insert Kategori Event
-            $category = \App\Models\Category::create([
-            'name' => 'Seminar IT',
+            $category = \App\Models\Category::firstOrCreate([
             'slug' => 'seminar-it',
+        ], [
+            'name' => 'Seminar IT',
         ]);
 
         $category2 = \App\Models\Category::firstOrCreate([
-            'name' => 'Entertaiment',
             'slug' => 'entertaiment',
+        ], [
+            'name' => 'Entertaiment',
         ]);
             
         // 3. Insert Sampel Events

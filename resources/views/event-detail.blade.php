@@ -5,9 +5,7 @@
     <!-- Left: Poster -->
     <div class="lg:col-span-1">
         <div class="sticky top-32">
-            <img src="{{ ($event->poster_path && Storage::disk('public')->exists($event->poster_path))
-                ? asset('storage/' . $event->poster_path)
-                : 'https://placehold.co/200x600' }}" alt="{{ $event->title }}" class="w-full rounded-[2.5rem] shadow-2xl border-8 border-white object-cover aspect-[3/4]">
+            <img src="{{ $event->poster_url ?? 'https://placehold.co/200x600' }}" alt="{{ $event->title }}" class="w-full rounded-[2.5rem] shadow-2xl border-8 border-white object-cover aspect-[3/4]">
 
             <div class="mt-8 p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
                 <h4 class="font-bold mb-4">Penyelenggara</h4>
@@ -17,6 +15,11 @@
                     <div>
                         <p class="font-bold text-slate-800">ABP Productions</p>
                         <p class="text-xs text-slate-500">Verified Organizer</p>
+                        <div class="mt-2 flex items-center gap-2 text-sm text-amber-500">
+                            <span>★</span>
+                            <span class="font-semibold text-slate-700">{{ number_format($averageRating, 1) }}</span>
+                            <span class="text-slate-500">({{ $reviewCount }} ulasan)</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -52,6 +55,55 @@
             <p class="text-lg text-slate-600 leading-relaxed">
                 {{ $event->description }}
             </p>
+        </div>
+
+        <div class="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-[0.2em] text-indigo-600">Ulasan Penonton</p>
+                    <div class="flex items-center gap-3 mt-2">
+                        <div class="flex items-center gap-1 text-amber-500 text-xl">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <span>{{ $i <= round($averageRating) ? '★' : '☆' }}</span>
+                            @endfor
+                        </div>
+                        <div>
+                            <p class="text-2xl font-black text-slate-800">{{ number_format($averageRating, 1) }}</p>
+                            <p class="text-sm text-slate-500">{{ $reviewCount }} ulasan</p>
+                        </div>
+                    </div>
+                </div>
+                @if (!empty($reviewableTransaction))
+                    <div class="mt-4 md:mt-0">
+                        <a href="{{ route('reviews.show', $reviewableTransaction->order_id) }}" class="inline-flex items-center justify-center rounded-2xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-amber-200 hover:bg-amber-600 transition">
+                            Beri Review & Rating untuk Acara Ini
+                        </a>
+                    </div>
+                @endif
+            </div>
+
+            @if($reviews->isNotEmpty())
+                <div class="mt-8 space-y-4">
+                    @foreach($reviews as $review)
+                        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="font-bold text-slate-800">{{ $review->customer_name }}</p>
+                                    <p class="text-sm text-slate-500">{{ $review->created_at->translatedFormat('d M Y') }}</p>
+                                </div>
+                                <div class="text-amber-500 font-bold">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</div>
+                            </div>
+                            @if($review->comment)
+                                <p class="mt-4 text-slate-600 leading-relaxed">{{ $review->comment }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="mt-8 rounded-2xl border border-dashed border-slate-200 p-6 text-center text-slate-500">
+                    Belum ada ulasan untuk acara ini. Setelah pembayaran berhasil, penonton bisa memberikan review di sini.
+                </div>
+            @endif
         </div>
 
         <div class="bg-indigo-600 rounded-[2.5rem] p-8 md:p-12 text-white shadow-2xl shadow-indigo-200 relative overflow-hidden">

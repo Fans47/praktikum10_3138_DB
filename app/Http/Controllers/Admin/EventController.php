@@ -111,4 +111,22 @@ class EventController extends Controller
         $event->delete();
         return redirect()->route('admin.events.index')->with('success', 'Data event berhasil dihapus secara permanen.');
     }
+
+    /**
+     * Approve an event submitted by an organizer
+     */
+    public function approve(Request $request, Event $event)
+    {
+        $event->markApproved(auth()->id(), $request->input('notes'));
+        return redirect()->route('admin.events.index')->with('success', 'Event berhasil disetujui.');
+    }
+
+    /**
+     * Reject an event submitted by an organizer
+     */
+    public function reject(Request $request, Event $event)
+    {
+        $event->markRejected($request->input('notes'));
+        return redirect()->route('admin.events.index')->with('success', 'Event berhasil ditolak.');
+    }
 }

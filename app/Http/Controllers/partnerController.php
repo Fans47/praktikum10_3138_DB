@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\partners;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class partnerController extends Controller
 {
@@ -29,8 +30,11 @@ class partnerController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'logo_url' => 'required|url|max:255',
+            'logo_url' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ]);
+
+        $logoPath = $request->file('logo_url')->store('partners', 'public');
+        $data['logo_url'] = Storage::disk('public')->url($logoPath);
 
         partners::create($data);
 
@@ -46,8 +50,15 @@ class partnerController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'logo_url' => 'required|url|max:255',
+            'logo_url' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ]);
+
+        if ($request->hasFile('logo_url')) {
+            $logoPath = $request->file('logo_url')->store('partners', 'public');
+            $data['logo_url'] = Storage::disk('public')->url($logoPath);
+        } else {
+            $data['logo_url'] = $partner->logo_url;
+        }
 
         $partner->update($data);
 
