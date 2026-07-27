@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Force HTTPS when explicitly requested (FORCE_HTTPS=true), when
+        // APP_URL is configured with https, or when running in production.
+        // This helps when the app is behind a proxy (ngrok) and we want forms to submit securely.
+        $force = env('FORCE_HTTPS', false) || Str::startsWith(Config::get('app.url', ''), 'https') || $this->app->environment('production');
+
+        if ($force) {
+            URL::forceScheme('https');
+        }
     }
 }

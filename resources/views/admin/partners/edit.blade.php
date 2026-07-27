@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-8 max-w-3xl">
-    <form action="{{ route('partners.update', $partner->id) }}" method="POST" class="space-y-6">
+    <form action="{{ route('partners.update', $partner->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
 
@@ -17,9 +17,16 @@
         </div>
 
         <div>
-            <label class="block text-sm font-bold text-slate-700 mb-3">URL Logo</label>
-            <input type="url" name="logo_url" value="{{ old('logo_url', $partner->logo_url) }}" required
-                class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-600 outline-none transition font-medium" placeholder="https://example.com/logo.png">
+            <label class="block text-sm font-bold text-slate-700 mb-3">Logo Partner</label>
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-24 h-24 rounded-3xl overflow-hidden bg-slate-100 border border-slate-200">
+                    <img src="{{ $partner->logo_url }}" alt="Logo {{ $partner->name }}" class="object-contain w-full h-full">
+                </div>
+                <span class="text-slate-500 text-sm">Logo saat ini ditampilkan. Unggah file baru untuk mengganti.</span>
+            </div>
+            <input type="file" name="logo_url" accept="image/*"
+                class="w-full text-sm text-slate-600 file:border-0 file:bg-indigo-600 file:text-white file:px-4 file:py-3 file:rounded-2xl file:font-bold bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-600 outline-none transition">
+            <p class="text-slate-500 text-sm mt-2">Biarkan kosong jika tidak ingin mengganti logo.</p>
             @error('logo_url') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
         </div>
 

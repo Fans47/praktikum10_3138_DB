@@ -13,6 +13,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body class="bg-slate-50 text-slate-900 flex min-h-screen">
@@ -100,5 +101,7 @@
 
         @yield('content')
     </main>
+
+    @stack('scripts')
 </body>
 </html>

@@ -19,6 +19,7 @@
                     <th class="px-8 py-4">Poster</th>
                     <th class="px-8 py-4">Event</th>
                     <th class="px-8 py-4">Harga / Stok</th>
+                    <th class="px-8 py-4">Status</th>
                     <th class="px-8 py-4">Aksi</th>
                 </tr>
             </thead>
@@ -27,9 +28,7 @@
                 <tr class="hover:bg-slate-50/50 transition">
                     <td class="px-8 py-6 font-bold text-slate-400">{{ $events->firstItem() + $index }}</td>
                     <td class="px-8 py-6">
-                    <img src="{{ ($event->poster_path && Storage::disk('public')->exists($event->poster_path))
-                    ? asset('storage/' . $event->poster_path)
-                    : 'https://placehold.co/16x20' }}" class="w-16 h-20 rounded-xl object-cover shadow-sm">
+                        <img src="{{ $event->poster_url ?? 'https://placehold.co/16x20' }}" class="w-16 h-20 rounded-xl object-cover shadow-sm">
                     </td>
                     <td class="px-8 py-6">
                         <p class="font-black text-slate-800">{{ $event->title }}</p>
@@ -40,6 +39,10 @@
                         <p class="text-xs text-slate-400">Stok: {{ $event->stock }}</p>
                     </td>
                     <td class="px-8 py-6">
+                        <span class="px-3 py-1 rounded-xl text-xs font-bold {{ $event->status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($event->status === 'pending_approval' ? 'bg-yellow-50 text-yellow-700' : 'bg-rose-50 text-rose-700') }}">{{ ucfirst(str_replace('_', ' ', $event->status)) }}</span>
+                    </td>
+
+                    <td class="px-8 py-6">
                         <div class="flex gap-2">
                             <!-- Catatan Modul: Deretan tombol fitur modifikasi (U dan D) akan ditanamkan pada tahap berikutnya -->
 
@@ -49,6 +52,19 @@
                                 </svg>
                             </a>
 
+
+                            @if($event->status === 'pending_approval')
+                                <form action="{{ route('admin.events.approve', $event->id) }}" method="POST" onsubmit="return confirm('Setujui event ini?');">
+                                    @csrf
+                                    <button type="submit" class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition">Setujui</button>
+                                </form>
+
+                                <form id="reject-event-{{ $event->id }}" action="{{ route('admin.events.reject', $event->id) }}" method="POST" onsubmit="return confirm('Tolak event ini?');">
+                                    @csrf
+                                    <input type="hidden" name="notes" id="reject-notes-{{ $event->id }}" value="">
+                                    <button type="button" onclick="askRejectNotes({{ $event->id }})" class="p-2.5 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-600 hover:text-white transition">Tolak</button>
+                                </form>
+                            @endif
 
                             <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus acara ini?');">
                                 @csrf
@@ -77,3 +93,16 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function askRejectNotes(id) {
+    var notes = prompt('Masukkan catatan penolakan (opsional):');
+    if (notes === null) return; // canceled
+    var input = document.getElementById('reject-notes-' + id);
+    if (input) input.value = notes;
+    var form = document.getElementById('reject-event-' + id);
+    if (form) form.submit();
+}
+</script>
+@endpush
