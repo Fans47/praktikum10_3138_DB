@@ -10,7 +10,8 @@ class OrganizerController extends Controller
 {
     public function index()
     {
-        $organizers = Organizer::latest()->paginate(15);
+        // Show only pending organizer registrations for admin approval.
+        $organizers = Organizer::pendingVerification()->latest()->paginate(15);
         return view('admin.organizers.index', compact('organizers'));
     }
 

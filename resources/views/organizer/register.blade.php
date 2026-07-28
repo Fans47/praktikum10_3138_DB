@@ -8,24 +8,40 @@
             @csrf
             <div class="mb-4">
                 <label class="block text-sm font-bold mb-1">Nama Organizer</label>
-                <input type="text" name="organizer_name" class="w-full border rounded px-3 py-2" required>
+                <input type="text" name="organizer_name" value="{{ old('organizer_name') }}" class="w-full border rounded px-3 py-2" required>
+                @error('organizer_name')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-bold mb-1">Deskripsi (opsional)</label>
-                <textarea name="organizer_description" class="w-full border rounded px-3 py-2"></textarea>
+                <textarea name="organizer_description" class="w-full border rounded px-3 py-2">{{ old('organizer_description') }}</textarea>
+                @error('organizer_description')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
             <hr class="my-4">
             <div class="mb-4">
                 <label class="block text-sm font-bold mb-1">Nama Pemilik (owner)</label>
-                <input type="text" name="owner_name" class="w-full border rounded px-3 py-2" required>
+                <input type="text" name="owner_name" value="{{ old('owner_name') }}" class="w-full border rounded px-3 py-2" required>
+                @error('owner_name')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-bold mb-1">Email Pemilik</label>
-                <input type="email" name="owner_email" class="w-full border rounded px-3 py-2" required>
+                <input type="email" name="owner_email" value="{{ old('owner_email') }}" class="w-full border rounded px-3 py-2" placeholder="contoh@organizer.com" required>
+                <p class="mt-1 text-xs text-slate-500">Email harus menggunakan domain <span class="font-bold">@organizer.com</span>.</p>
+                @error('owner_email')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-bold mb-1">Password</label>
                 <input type="password" name="password" class="w-full border rounded px-3 py-2" required>
+                @error('password')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-bold mb-1">Konfirmasi Password</label>
